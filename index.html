@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2a5b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ejecutiva">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Pedido Clase Ejecutiva</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#eef2f7;color:#123}
+header{background:#0b2a5b;color:#fff;padding:14px;text-align:center}
+section{padding:12px}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px #0002}
+input,select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;border:1px solid #bbb;border-radius:9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#dbe6f5;padding:6px;border-radius:14px}
+.seat{background:#fff;border-radius:10px;padding:10px;min-height:92px;text-align:center;cursor:pointer}
+.seat b{font-size:28px}
+.pname{font-size:15px;font-weight:bold;line-height:1.2;margin-top:2px}
+.mini{font-size:13px;line-height:1.35;margin-top:5px;white-space:pre-line}
+.modal{display:none;position:fixed;inset:0;background:#0009;overflow:auto;z-index:9}
+.box{background:#fff;margin:10px;border-radius:16px;padding:12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{border:1px solid #ccd;border-radius:12px;padding:9px}.col h2{text-align:center;margin:4px}
+button{padding:9px 11px;margin:3px;border:1px solid #99a;border-radius:999px;background:#fff}
+button.sel{background:#0b2a5b;color:#fff}button.ice{background:#9fdcff;color:#003}
+button:disabled{opacity:.35}
+details{border:1px solid #ccd;border-radius:10px;padding:8px;margin:8px 0}
+summary{font-weight:bold;cursor:pointer}
+.close{width:100%;background:#0b2a5b;color:#fff;font-size:17px}
+.reset{width:100%;background:#b00020;color:#fff}
+small{color:#456}
+</style></head><body>
+<header><h2>Pedido Clase Ejecutiva</h2></header>
+<section>
+<div class="card"><h3>Vuelo</h3>
+<label>Número de vuelo</label><input id="vuelo" placeholder="Ej: 818">
+<label>Duración del vuelo</label><input id="tiempo" inputmode="numeric" placeholder="00:00" maxlength="5">
+<label>Destino</label><input id="destino" placeholder="Ej: SJO">
+<label>Tipo de vuelo</label>
+<select id="tipo">
+<option>E · &lt; 1:00 hr</option>
+<option>B · 1:00 - 2:00 hrs</option>
+<option>B+ · 2:00 hrs Caribe</option>
+<option>BB corto · &lt; 3:00 hrs</option>
+<option>BB largo · &gt; 3:00 hrs</option>
+<option>A corto · &lt; 6:00 hrs</option>
+<option>A largo · &gt; 6:00 hrs</option>
+<option>A+ · &gt; 6:00 hrs</option>
+</select>
+</div>
+<div class="card"><h3>Inicio: personalizar</h3>
+<label>Opción 1, máximo 8</label><input id="food1" placeholder="Descripción del platillo 1">
+<label>Opción 2, máximo 8</label><input id="food2" placeholder="Descripción del platillo 2">
+<label>VtC, cepa y casa</label><input id="VtC">
+<label>VtM, cepa y casa</label><input id="VtM">
+<label>VbC, cepa y casa</label><input id="VbC">
+<label>VbM, cepa y casa</label><input id="VbM">
+<p id="stock"></p>
+<button class="reset" onclick="resetAll()">Nuevo vuelo, borrar todo</button>
+</div>
+<div class="grid" id="seats"></div>
+</section>
+<div class="modal" id="modal"><div class="box">
+<div class="cols" id="cols"></div>
+<button class="close" onclick="closePair()">Cerrar pedido</button>
+</div></div>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const pairs=[];[1,2,3,4].forEach(r=>{pairs.push([r+'A',r+'B']);pairs.push([r+'E',r+'F'])});
+let state={},current=[],openSet=new Set();
+pairs.flat().forEach(s=>state[s]={name:'',food:'',dress:'',d1:{},d2:{}});
+const cfg=['vuelo','tiempo','destino','tipo','food1','food2','VtC','VtM','VbC','VbM'];
+const drinkGroups=[
+ ['Agua',['Agua','Agua gas']],['Jugo',['Jugo Nar','Jugo Guay']],
+ ['Café',['Café']],['Té',['Té Ngr','Té Vrd','Té Mnz','Té Cnl','Té Lmn']],
+ ['Coca-Cola',['Coke','Co0']],['Sprite',['Sprite']],['Ginger Ale',['Ginger']],
+ ['Vino Tinto',['VtC','VtM']],['Vino Blanco',['VbC','VbM']],
+ ['Cava',['Cv','Mms']],['+ Especial',['+ Especial']]
+];
+function save(){
+ let data={state};cfg.forEach(id=>data[id]=document.getElementById(id).value);
+ localStorage.setItem('pedidoEjecutiva',JSON.stringify(data));
+}
+function load(){
+ try{
+  let d=JSON.parse(localStorage.getItem('pedidoEjecutiva'));
+  if(!d)return; state=d.state||state;
+  cfg.forEach(id=>{if(d[id])document.getElementById(id).value=d[id]});
+ }catch(e){}
+}
+function resetAll(){
+ if(!confirm('¿Borrar todos los pedidos de este vuelo?'))return;
+ pairs.flat().forEach(s=>state[s]={name:'',food:'',dress:'',d1:{},d2:{}});
+ save();render();
+}
+function used(f){return Object.values(state).filter(x=>x.food==f).length}
+function drinkText(d){return Object.entries(d).map(([k,v])=>{
+ let t=k+(v.mods&&v.mods.length?' '+v.mods.join(''):'');
+ return v.ice?t+' 🧊':t}).join(', ')}
+function render(){
+ document.getElementById('stock').innerHTML='<b>Disponible Opción 1: '+(8-used('1'))+
+ '</b> &nbsp; <b>Opción 2: '+(8-used('2'))+'</b>';
+ let h='';
+ pairs.forEach(p=>{
+  h+='<div class="pair" onclick="openPair(\''+p[0]+'\',\''+p[1]+'\')">';
+  p.forEach(s=>{let x=state[s],lines=[];
+   if(drinkText(x.d1))lines.push(drinkText(x.d1));
+   if(x.food)lines.push('Op'+x.food+(x.dress?' '+x.dress:''));
+   if(drinkText(x.d2))lines.push(drinkText(x.d2));
+   h+='<div class="seat"><b>'+s+'</b>'+
+   (x.name?'<div class="pname">'+x.name+'</div>':'')+
+   '<div class="mini">'+(lines.join('\n')||'Sin pedido')+'</div></div>'});
+  h+='</div>'});
+ document.getElementById('seats').innerHTML=h;save();
+}
+function drinkHTML(seat,round){
+ let h='';
+ drinkGroups.forEach(g=>{
+  let key=seat+round+g[0];
+  h+='<details '+(openSet.has(key)?'open':'')+' ontoggle="toggleOpen(\''+key+'\',this.open)"><summary>'+g[0]+'</summary>';
+  g[1].forEach(name=>{
+   let v=state[seat][round][name],cls=v?(v.ice?'ice':'sel'):'',label=name;
+   if(['VtC','VtM','VbC','VbM'].includes(name)){
+     let val=document.getElementById(name).value; if(val)label=name+': '+val;
+   }
+   h+='<button class="'+cls+'" onclick="tapDrink(\''+seat+'\',\''+round+'\',\''+name+'\')">'+label+'</button>';
+   if((name=='Café'||name.startsWith('Té '))&&v){
+     ['A','C','S'].forEach(m=>{
+       let on=v.mods&&v.mods.includes(m);
+       h+='<button class="'+(on?'sel':'')+'" onclick="tapMod(\''+seat+'\',\''+round+'\',\''+name+'\',\''+m+'\')">'+
+       ({A:'Azúcar',C:'Crema',S:'Splenda'}[m])+'</button>'})}
+  });h+='</details>'});
+ return h;
+}
+function toggleOpen(k,open){open?openSet.add(k):openSet.delete(k)}
+function colHTML(seat){
+ let x=state[seat];
+ let f1=document.getElementById('food1').value||'Opción 1';
+ let f2=document.getElementById('food2').value||'Opción 2';
+ let k1=seat+'main1',k2=seat+'main2';
+ return '<div class="col"><h2>'+seat+'</h2>'+
+ '<input placeholder="Nombre del pasajero" value="'+x.name+'" oninput="state[\''+seat+'\'].name=this.value;save()">'+
+ '<details '+(openSet.has(k1)?'open':'')+' ontoggle="toggleOpen(\''+k1+'\',this.open)"><summary>Primera Bebida</summary>'+drinkHTML(seat,'d1')+'</details>'+
+ '<p><b>Comida</b><br><small>Quedan Op1: '+(8-used('1'))+' | Op2: '+(8-used('2'))+'</small></p>'+
+ '<button class="'+(x.food=='1'?'sel':'')+'" '+(used('1')>=8&&x.food!='1'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'1\')">Opción 1: '+f1+'</button>'+
+ '<button class="'+(x.food=='2'?'sel':'')+'" '+(used('2')>=8&&x.food!='2'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'2\')">Opción 2: '+f2+'</button>'+
+ '<p><b>Aderezo</b></p>'+
+ '<button class="'+(x.dress=='It'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'It\')">It Italiano</button>'+
+ '<button class="'+(x.dress=='Cs'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'Cs\')">Cs César</button>'+
+ '<details '+(openSet.has(k2)?'open':'')+' ontoggle="toggleOpen(\''+k2+'\',this.open)"><summary>Segunda Bebida</summary>'+drinkHTML(seat,'d2')+'</details></div>';
+}
+function openPair(a,b){
+ current=[b,a];openSet.add(b+'main1');openSet.add(a+'main1');
+ document.getElementById('cols').innerHTML=colHTML(b)+colHTML(a);
+ document.getElementById('modal').style.display='block';
+}
+function refresh(){
+ let m=document.getElementById('modal'),y=m.scrollTop;
+ document.getElementById('cols').innerHTML=colHTML(current[0])+colHTML(current[1]);
+ m.scrollTop=y;render();
+}
+function closePair(){document.getElementById('modal').style.display='none';render()}
+function setFood(s,f){state[s].food=state[s].food==f?'':f;refresh()}
+function setDress(s,d){state[s].dress=state[s].dress==d?'':d;refresh()}
+function tapDrink(s,r,name){
+ if(name=='+ Especial'&&!state[s][r][name]){
+   let n=prompt('Nombre del cóctel o licor'); if(!n)return; name=n;
+ }
+ let v=state[s][r][name];
+ if(!v)state[s][r][name]={ice:false,mods:[]};
+ else if(!v.ice)v.ice=true;
+ else delete state[s][r][name];
+ refresh();
+}
+function tapMod(s,r,name,m){
+ let v=state[s][r][name];if(!v)return;v.mods=v.mods||[];
+ v.mods=v.mods.includes(m)?v.mods.filter(x=>x!=m):[...v.mods,m];refresh();
+}
+cfg.forEach(id=>document.getElementById(id).addEventListener('input',render));
+document.getElementById('tiempo').addEventListener('input',function(){
+ let n=this.value.replace(/\D/g,'').slice(0,4);
+ if(n.length>2)n=n.slice(0,n.length-2)+':'+n.slice(-2);
+ this.value=n;save();
+});
+load();render();
+</script></body></html>
