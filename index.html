@@ -1,248 +1,305 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b2a5b">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ejecutiva">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>Pedido Clase Ejecutiva</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#eef2f7;color:#123}
-header{background:#0b2a5b;color:#fff;padding:14px;text-align:center}
-section{padding:12px}
+*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#eef2f7;color:#123}
+header{background:#0b2a5b;color:#fff;padding:14px;text-align:center}section{padding:12px}
 .card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px #0002}
-input,select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;border:1px solid #bbb;border-radius:9px}
+input,select{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #bbb;border-radius:9px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#dbe6f5;padding:6px;border-radius:14px}
-.seat{background:#fff;border-radius:10px;padding:10px;min-height:92px;text-align:center;cursor:pointer}
-.seat b{font-size:28px}
-.pname{font-size:15px;font-weight:bold;line-height:1.2;margin-top:2px}
-.mini{font-size:13px;line-height:1.35;margin-top:5px;white-space:pre-line}
+.seat{background:#fff;border-radius:10px;padding:7px;min-height:96px;text-align:center;min-width:0;overflow:hidden}
+.seathead{display:grid;grid-template-columns:34px 1fr 16px;align-items:start;min-height:30px}
+.seathead b{font-size:20px;text-align:center;line-height:26px}
+.seathead .dot{justify-self:end;margin-top:4px}
+.tags{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.chip{font-size:8px;font-weight:bold;color:#fff;border-radius:4px;padding:2px 3px;white-space:nowrap}
+.PRES{background:#123a7a}.PLAT{background:#5b6b82}.GOLD{background:#c99700}.SILV{background:#9aa3ad}
+.SSR{background:#d96c00}.MEAL{background:#7a2ea0}
+.dot{width:14px;height:14px;border-radius:50%}.dot.si{background:#18a957}.dot.no{background:#d92323}
+.pname{font-weight:bold;margin-top:2px;white-space:nowrap;overflow:hidden;letter-spacing:-.5px}
+.mini{font-size:13px;margin-top:5px;white-space:pre-line}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.total{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 8px #0002}
 .modal{display:none;position:fixed;inset:0;background:#0009;overflow:auto;z-index:9}
-.box{background:#fff;margin:10px;border-radius:16px;padding:12px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.col{border:1px solid #ccd;border-radius:12px;padding:9px}.col h2{text-align:center;margin:4px}
-button{padding:9px 11px;margin:3px;border:1px solid #99a;border-radius:999px;background:#fff}
-button.sel{background:#0b2a5b;color:#fff}button.ice{background:#9fdcff;color:#003}
-button:disabled{opacity:.35}
-details{border:1px solid #ccd;border-radius:10px;padding:8px;margin:8px 0}
-summary{font-weight:bold;cursor:pointer}
+.box{background:#fff;margin:8px;border-radius:16px;padding:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.col{border:1px solid #ccd;border-radius:12px;padding:8px;min-width:0;overflow:hidden}
+.colhead{display:grid;grid-template-columns:36px 1fr auto;align-items:start;min-height:40px}
+.colhead h2{margin:0;font-size:22px;text-align:center}
+.wake{display:flex;gap:4px}.wake button{width:32px;height:32px;border-radius:50%;padding:0;background:#fff;font-weight:bold}
+.wake .si{border:3px solid #18a957;color:#18a957}.wake .no{border:3px solid #d92323;color:#d92323}
+.wake .si.on{background:#18a957;color:#fff}.wake .no.on{background:#d92323;color:#fff}
+button{padding:9px 11px;margin:3px;border:1px solid #99a;border-radius:999px;background:#fff;max-width:100%}
+button.sel{background:#0b2a5b;color:#fff}button.ice{background:#9fdcff}button:disabled{opacity:.35}
+details{border:1px solid #ccd;border-radius:10px;padding:8px;margin:8px 0}summary{font-weight:bold}
 .close{width:100%;background:#0b2a5b;color:#fff;font-size:17px}
 .reset{width:100%;background:#b00020;color:#fff}
-small{color:#456}
+.import{width:100%;background:#18a957;color:#fff;font-size:16px}
 </style></head><body>
-<header><h2>Pedido Clase Ejecutiva</h2></header>
-<section>
+<header><h2>Pedido Clase Ejecutiva</h2></header><section>
 <div class="card"><h3>Vuelo</h3>
 <label>Número de vuelo</label><input id="vuelo" placeholder="Ej: 818">
-<label>Duración del vuelo</label><input id="tiempo" inputmode="numeric" placeholder="00:00" maxlength="5">
+<label>Duración</label><input id="tiempo" inputmode="numeric" placeholder="00:00" maxlength="5">
 <label>Destino</label><input id="destino" placeholder="Ej: SJO">
-<label>Tipo de vuelo</label>
-<select id="tipo">
-<option>E · &lt; 1:00 hr</option>
-<option>B · 1:00 - 2:00 hrs</option>
-<option>B+ · 2:00 hrs Caribe</option>
-<option>BB corto · &lt; 3:00 hrs</option>
-<option>BB largo · &gt; 3:00 hrs</option>
-<option>A corto · &lt; 6:00 hrs</option>
-<option>A largo · &gt; 6:00 hrs</option>
-<option>A+ · &gt; 6:00 hrs</option>
-</select>
-</div>
-<div class="card"><h3>Importar pasajeros</h3>
-<small>Sube el screenshot del manifiesto y se llenan los nombres en sus asientos. La primera vez necesita internet.</small>
-<input type="file" id="fotos" accept="image/*" multiple>
-<button class="close" id="btnImportar" onclick="importar()">Leer screenshot</button>
-<p id="estadoOCR"><small></small></p>
-</div>
+<label>Tipo de vuelo</label><select id="tipo">
+<option>E · &lt; 1:00 hr</option><option>B · 1:00 - 2:00 hrs</option>
+<option>B+ · 2:00 hrs Caribe</option><option>BB corto · &lt; 3:00 hrs</option>
+<option>BB largo · &gt; 3:00 hrs</option><option>A corto · &lt; 6:00 hrs</option>
+<option>A largo · &gt; 6:00 hrs</option><option>A+ · &gt; 6:00 hrs</option></select></div>
 <div class="card"><h3>Inicio: personalizar</h3>
-<label>Opción 1, máximo 8</label><input id="food1" placeholder="Descripción del platillo 1">
-<label>Opción 2, máximo 8</label><input id="food2" placeholder="Descripción del platillo 2">
-<label>VtC, cepa y casa</label><input id="VtC">
-<label>VtM, cepa y casa</label><input id="VtM">
-<label>VbC, cepa y casa</label><input id="VbC">
-<label>VbM, cepa y casa</label><input id="VbM">
+<label>Opción 1, máximo 8</label><input id="food1">
+<label>Opción 2, máximo 8</label><input id="food2">
+<label>VtC</label><input id="VtC"><label>VtM</label><input id="VtM">
+<label>VbC</label><input id="VbC"><label>VbM</label><input id="VbM">
 <p id="stock"></p>
-<button class="reset" onclick="resetAll()">Nuevo vuelo, borrar todo</button>
-</div>
-<div class="grid" id="seats"></div>
-</section>
-<div class="modal" id="modal"><div class="box">
-<div class="cols" id="cols"></div>
-<button class="close" onclick="closePair()">Cerrar pedido</button>
-</div></div>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<button class="import" onclick="document.getElementById('imgs').click()">📷 Importar screenshots</button>
+<input type="file" id="imgs" accept="image/*" multiple style="display:none" onchange="importImgs(this.files)">
+<p id="impmsg"></p>
+<button class="reset" onclick="resetAll()">Nuevo vuelo, borrar todo</button></div>
+<div class="totals"><div class="total" id="tot1"></div><div class="total" id="tot2"></div></div>
+<div class="grid" id="seats"></div></section>
+<div class="modal" id="modal"><div class="box"><div class="cols" id="cols"></div>
+<button class="close" onclick="closePair()">Cerrar pedido</button></div></div>
 <script>
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-const pairs=[];[1,2,3,4].forEach(r=>{pairs.push([r+'A',r+'B']);pairs.push([r+'E',r+'F'])});
+const pairs=[];[4,3,2,1].forEach(r=>{pairs.push([r+'F',r+'E']);pairs.push([r+'B',r+'A'])});
+const blank=()=>({name:'',food:'',dress:'',d1:{},d2:{},wake:'',tags:[],meal:''});
 let state={},current=[],openSet=new Set();
-pairs.flat().forEach(s=>state[s]={name:'',food:'',dress:'',d1:{},d2:{}});
+pairs.flat().forEach(s=>state[s]=blank());
 const cfg=['vuelo','tiempo','destino','tipo','food1','food2','VtC','VtM','VbC','VbM'];
-const drinkGroups=[
- ['Agua',['Agua','Agua gas']],['Jugo',['Jugo Nar','Jugo Guay']],
- ['Café',['Café']],['Té',['Té Ngr','Té Vrd','Té Mnz','Té Cnl','Té Lmn']],
- ['Coca-Cola',['Coke','Co0']],['Sprite',['Sprite']],['Ginger Ale',['Ginger']],
- ['Vino Tinto',['VtC','VtM']],['Vino Blanco',['VbC','VbM']],
- ['Cava',['Cv','Mms']],['+ Especial',['+ Especial']]
-];
-function save(){
- let data={state};cfg.forEach(id=>data[id]=document.getElementById(id).value);
- localStorage.setItem('pedidoEjecutiva',JSON.stringify(data));
-}
-function load(){
- try{
-  let d=JSON.parse(localStorage.getItem('pedidoEjecutiva'));
-  if(!d)return; state=d.state||state;
-  cfg.forEach(id=>{if(d[id])document.getElementById(id).value=d[id]});
- }catch(e){}
-}
-function resetAll(){
- if(!confirm('¿Borrar todos los pedidos de este vuelo?'))return;
- pairs.flat().forEach(s=>state[s]={name:'',food:'',dress:'',d1:{},d2:{}});
- save();render();
-}
+const groups=[['Agua',['A','AG']],['Jugo',['JN','GP']],['Café',['Café']],
+['Té',['Té Ngr','Té Vrd','Té Mnz','Té Cnl','Té Lmn']],['Coca-Cola',['Coke','Co0']],
+['Sprite',['Sprt']],['Ginger Ale',['Ginger']],['Vino Tinto',['VtC','VtM']],
+['Vino Blanco',['VbC','VbM']],['Cava',['Cv','Mms']],['+ Especial',['+ Especial']]];
+function save(){let d={state};cfg.forEach(id=>d[id]=document.getElementById(id).value);
+localStorage.setItem('pedidoEjecutiva',JSON.stringify(d))}
+function load(){try{let d=JSON.parse(localStorage.getItem('pedidoEjecutiva'));if(!d)return;
+if(d.state)Object.keys(state).forEach(s=>{if(d.state[s])state[s]={...blank(),...d.state[s]}});
+cfg.forEach(id=>{if(d[id])document.getElementById(id).value=d[id]})}catch(e){}}
+function resetAll(){if(!confirm('¿Borrar todo?'))return;
+pairs.flat().forEach(s=>state[s]=blank());save();render()}
 function used(f){return Object.values(state).filter(x=>x.food==f).length}
-function drinkText(d){return Object.entries(d).map(([k,v])=>{
- let t=k+(v.mods&&v.mods.length?' '+v.mods.join(''):'');
- return v.ice?t+' 🧊':t}).join(', ')}
+function dText(d){return Object.entries(d).map(([k,v])=>
+k+(v.mods&&v.mods.length?' '+v.mods.join(''):'')+(v.ice?' 🧊':'')).join(', ')}
+function totals(r,l){let c={};Object.values(state).forEach(x=>
+Object.keys(x[r]).forEach(k=>c[k]=(c[k]||0)+1));
+let i=Object.entries(c).map(([k,v])=>k+' '+v).join(' · ');
+return '<b>'+l+'</b>'+(i?'<br>'+i:'')}
+function chipClass(t){if(['PRES','PLAT','GOLD','SILV'].includes(t))return t;
+return /ML$/.test(t)?'MEAL':'SSR'}
+function tagsHTML(x){let a=[...x.tags];if(x.meal)a.push(x.meal);
+return '<span class="tags">'+a.map(t=>'<span class="chip '+chipClass(t)+'">'+t+'</span>').join('')+'</span>'}
+function nameSize(n){let l=n.length;
+return l<=6?16:l<=8?13:l<=10?11:l<=12?9.5:l<=14?8:7}
 function render(){
- document.getElementById('stock').innerHTML='<b>Disponible Opción 1: '+(8-used('1'))+
- '</b> &nbsp; <b>Opción 2: '+(8-used('2'))+'</b>';
- let h='';
- pairs.forEach(p=>{
-  h+='<div class="pair" onclick="openPair(\''+p[0]+'\',\''+p[1]+'\')">';
-  p.forEach(s=>{let x=state[s],lines=[];
-   if(drinkText(x.d1))lines.push(drinkText(x.d1));
-   if(x.food)lines.push('Op'+x.food+(x.dress?' '+x.dress:''));
-   if(drinkText(x.d2))lines.push(drinkText(x.d2));
-   h+='<div class="seat"><b>'+s+'</b>'+
-   (x.name?'<div class="pname">'+x.name+'</div>':'')+
-   '<div class="mini">'+(lines.join('\n')||'Sin pedido')+'</div></div>'});
-  h+='</div>'});
- document.getElementById('seats').innerHTML=h;save();
-}
-function drinkHTML(seat,round){
- let h='';
- drinkGroups.forEach(g=>{
-  let key=seat+round+g[0];
-  h+='<details '+(openSet.has(key)?'open':'')+' ontoggle="toggleOpen(\''+key+'\',this.open)"><summary>'+g[0]+'</summary>';
-  g[1].forEach(name=>{
-   let v=state[seat][round][name],cls=v?(v.ice?'ice':'sel'):'',label=name;
-   if(['VtC','VtM','VbC','VbM'].includes(name)){
-     let val=document.getElementById(name).value; if(val)label=name+': '+val;
-   }
-   h+='<button class="'+cls+'" onclick="tapDrink(\''+seat+'\',\''+round+'\',\''+name+'\')">'+label+'</button>';
-   if((name=='Café'||name.startsWith('Té '))&&v){
-     ['A','C','S'].forEach(m=>{
-       let on=v.mods&&v.mods.includes(m);
-       h+='<button class="'+(on?'sel':'')+'" onclick="tapMod(\''+seat+'\',\''+round+'\',\''+name+'\',\''+m+'\')">'+
-       ({A:'Azúcar',C:'Crema',S:'Splenda'}[m])+'</button>'})}
-  });h+='</details>'});
- return h;
-}
-function toggleOpen(k,open){open?openSet.add(k):openSet.delete(k)}
-function colHTML(seat){
- let x=state[seat];
- let f1=document.getElementById('food1').value||'Opción 1';
- let f2=document.getElementById('food2').value||'Opción 2';
- let k1=seat+'main1',k2=seat+'main2';
- return '<div class="col"><h2>'+seat+'</h2>'+
- '<input placeholder="Nombre del pasajero" value="'+x.name+'" oninput="state[\''+seat+'\'].name=this.value;save()">'+
- '<details '+(openSet.has(k1)?'open':'')+' ontoggle="toggleOpen(\''+k1+'\',this.open)"><summary>Primera Bebida</summary>'+drinkHTML(seat,'d1')+'</details>'+
- '<p><b>Comida</b><br><small>Quedan Op1: '+(8-used('1'))+' | Op2: '+(8-used('2'))+'</small></p>'+
- '<button class="'+(x.food=='1'?'sel':'')+'" '+(used('1')>=8&&x.food!='1'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'1\')">Opción 1: '+f1+'</button>'+
- '<button class="'+(x.food=='2'?'sel':'')+'" '+(used('2')>=8&&x.food!='2'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'2\')">Opción 2: '+f2+'</button>'+
- '<p><b>Aderezo</b></p>'+
- '<button class="'+(x.dress=='It'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'It\')">It Italiano</button>'+
- '<button class="'+(x.dress=='Cs'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'Cs\')">Cs César</button>'+
- '<details '+(openSet.has(k2)?'open':'')+' ontoggle="toggleOpen(\''+k2+'\',this.open)"><summary>Segunda Bebida</summary>'+drinkHTML(seat,'d2')+'</details></div>';
-}
-function openPair(a,b){
- current=[b,a];openSet.add(b+'main1');openSet.add(a+'main1');
- document.getElementById('cols').innerHTML=colHTML(b)+colHTML(a);
- document.getElementById('modal').style.display='block';
-}
-function refresh(){
- let m=document.getElementById('modal'),y=m.scrollTop;
- document.getElementById('cols').innerHTML=colHTML(current[0])+colHTML(current[1]);
- m.scrollTop=y;render();
-}
+document.getElementById('stock').innerHTML='<b>Disponible Op1: '+(8-used('1'))+
+'</b> <b>Op2: '+(8-used('2'))+'</b>';
+document.getElementById('tot1').innerHTML=totals('d1','1°B');
+document.getElementById('tot2').innerHTML=totals('d2','2°B');
+let h='';pairs.forEach(p=>{
+h+='<div class="pair" onclick="openPair(\''+p[0]+'\',\''+p[1]+'\')">';
+p.forEach(s=>{let x=state[s],L=[];
+if(dText(x.d1))L.push(dText(x.d1));
+if(x.food)L.push('Op'+x.food+(x.dress?' '+x.dress:''));
+if(dText(x.d2))L.push(dText(x.d2));
+h+='<div class="seat"><div class="seathead">'+tagsHTML(x)+'<b>'+s+'</b>'+
+'<span class="dot '+(x.wake||'')+'"></span></div>'+
+(x.name?'<div class="pname" style="font-size:'+nameSize(x.name)+'px">'+x.name+'</div>':'')+
+'<div class="mini">'+L.join('\n')+'</div></div>'});
+h+='</div>'});
+document.getElementById('seats').innerHTML=h;save()}
+const STATUS=['PRES','PLAT','GOLD','SILV'];
+const SSR=['CHLD','WCHR','WCHS','WCHC','BLND','DEAF','UMNR','MAAS','EXST','CBBG','INFT'];
+const MEALS=['VGML','VLML','DBML','KSML','HNML','MOML','GFML','LFML','LSML','NLML','SFML','CHML','BBML','FPML','RVML','AVML','BLML','HFML','LPML','ORML','PRML'];
+const SURN=['GARCIA','RODRIGUEZ','GONZALEZ','FERNANDEZ','LOPEZ','MARTINEZ','SANCHEZ','PEREZ','GOMEZ','JIMENEZ','HERNANDEZ','DIAZ','MORENO','ALVAREZ','ROMERO','ALONSO','GUTIERREZ','NAVARRO','TORRES','DOMINGUEZ','VAZQUEZ','RAMOS','SERRANO','BLANCO','MOLINA','MORALES','SUAREZ','ORTEGA','DELGADO','CASTRO','ORTIZ','RUBIO','MARIN','MEDINA','CORTES','CASTILLO','SANTOS','GUERRERO','MENDEZ','CRUZ','VIDAL','MARQUEZ','HERRERA','FLORES','CABRERA','CAMPOS','VEGA','FUENTES','CARRASCO','REYES','NIETO','AGUILAR','MONTERO','HIDALGO','FERRER','DURAN','SANTIAGO','BENITEZ','MORA','VARGAS','CRESPO','ROMAN','SOTO','VELASCO','MOYA','SOLER','PARRA','BRAVO','ROJAS','FRANCO','ESPINOSA','LARA','RIVAS','SILVA','RIVERA','VARELA','BONILLA','ESQUIVEL','LEON','RIVERO','COLLADO','PRANDINI','VILLAVICENCIO'];
+function cleanSurname(w){
+w=w.replace(/[^A-ZÑ]/g,'').replace(/^(MR|MRS|MISS|MS)/,'');
+if(w.startsWith('ESQUIV'))return 'ESQUIVEL';
+for(let s of SURN)if(w.startsWith(s)&&w.length>s.length+2)return s;
+if(w.startsWith('DE')&&w.length>5&&w.length<12)return 'DE '+w.slice(2);
+return w}
+function surname(full){
+let p=full.split(' ').filter(w=>w&&!['MR','MRS','MISS','MS','DR'].includes(w));
+if(!p.length)return '';
+let last=p[p.length-1];
+if(/^(MR|MRS|MISS)/.test(last)&&last.length>10&&p.length>1)last=p[p.length-2];
+return cleanSurname(last)}
+function normCode(w){
+w=(w||'').toUpperCase().replace(/[^A-Z]/g,'');
+if(STATUS.concat(SSR,MEALS).includes(w))return w;
+for(let c of STATUS.concat(SSR,MEALS))if(w.includes(c))return c;
+return ''}
+function seatOf(w){
+w=w.toUpperCase().replace(/[^0-9A-Z]/g,'');
+let m=w.match(/0?([1-4])([ABEF])$/);
+return m&&w.length<=4?m[1]+m[2]:''}
+function setStatus(x,code){
+x.tags=x.tags.filter(t=>!STATUS.includes(t));
+x.tags.unshift(code)}
+function parseWords(words){
+let rows=[],found=0,seatRows=[];
+words.forEach(w=>{
+let t=(w.text||'').trim();if(!t)return;
+let b=w.bbox,cy=(b.y0+b.y1)/2,h=Math.max(10,b.y1-b.y0);
+let row=rows.find(r=>Math.abs(r.cy-cy)<h*0.85);
+if(!row){row={cy,words:[]};rows.push(row)}
+row.words.push({t,x:b.x0})});
+rows.sort((a,b)=>a.cy-b.cy);
+rows.forEach(row=>{
+row.words.sort((a,b)=>a.x-b.x);
+let seat='',codes=[],nameParts=[];
+row.words.forEach(({t})=>{
+let s=seatOf(t),c=normCode(t);
+if(s&&!seat)seat=s;
+else if(c)codes.push(c);
+else nameParts.push(t.toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ]/g,''))});
+if(!seat)return;
+if(!seatRows.find(sr=>sr.seat==seat))seatRows.push({seat,cy:row.cy});
+let x=state[seat];
+codes.forEach(c=>{
+if(MEALS.includes(c)){x.meal=c;found++}
+else if(STATUS.includes(c)){setStatus(x,c);found++}
+else if(!x.tags.includes(c)){x.tags.push(c);found++}});
+let name=nameParts.filter(w=>w.length>1&&!['BC','YC','SSR','MEALS','REG','SP'].includes(w)).join(' ');
+if(name.length>=3){x.name=surname(name);found++}});
+return{found,seatRows}}
+function isChipPx(d,i){
+let r=d[i],g=d[i+1],b=d[i+2];
+let hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+return hi<120||(hi-lo>50&&hi<240)}
+function findChips(cv){
+let x0=Math.floor(cv.width*0.76),w=cv.width-x0,h=cv.height;
+let data=cv.getContext('2d').getImageData(x0,0,w,h).data;
+let cnt=new Array(h).fill(0);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++)
+if(isChipPx(data,(y*w+x)*4))cnt[y]++;
+let bands=[],cur=null;
+for(let y=0;y<h;y++){
+if(cnt[y]>w*0.28){
+if(!cur)cur={y0:y,y1:y};else cur.y1=y}
+else if(cur&&y-cur.y1>5){bands.push(cur);cur=null}}
+if(cur)bands.push(cur);
+let out=[];
+bands.forEach(b=>{
+let bh=b.y1-b.y0;
+if(bh<8||bh>h*0.08)return;
+let col=new Array(w).fill(0);
+for(let y=b.y0;y<=b.y1;y++)for(let x=0;x<w;x++)
+if(isChipPx(data,(y*w+x)*4))col[x]++;
+let best=null,run=null;
+for(let x=0;x<=w;x++){
+if(x<w&&col[x]>bh*0.45){
+if(!run)run={x0:x,x1:x};else run.x1=x}
+else if(run){
+if(!best||run.x1-run.x0>best.x1-best.x0)best=run;
+run=null}}
+if(!best||best.x1-best.x0<w*0.25)return;
+out.push({x:x0+best.x0,y:b.y0,w:best.x1-best.x0+1,h:bh+1,
+cy:(b.y0+b.y1)/2})});
+return out}
+function chipColor(cv,chip){
+let d=cv.getContext('2d').getImageData(chip.x,chip.y,chip.w,chip.h).data;
+let rs=[],gs=[],bs=[];
+for(let i=0;i<d.length;i+=4){
+let r=d[i],g=d[i+1],b=d[i+2];
+if(r>200&&g>200&&b>200)continue;
+rs.push(r);gs.push(g);bs.push(b)}
+let med=a=>{a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)]||0};
+return[med(rs),med(gs),med(bs)]}
+function colorToStatus(r,g,b){
+let hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+if(b>r+25&&b>=g)return 'SILV';
+if(r>g+25&&g>b+15&&r>100)return 'GOLD';
+if(hi<45)return 'PRES';
+if(hi-lo<35&&hi<140)return 'PLAT';
+return ''}
+function loadImg(file){return new Promise((res,rej)=>{
+let img=new Image();img.onload=()=>res(img);img.onerror=rej;
+img.src=URL.createObjectURL(file)})}
+async function importImgs(files){
+let msg=document.getElementById('impmsg');
+if(!window.Tesseract){msg.textContent='No cargó el lector, revisa internet.';return}
+let total=0,chipsFound=0,chipsRead=0;
+for(let i=0;i<files.length;i++){
+msg.textContent='Leyendo foto '+(i+1)+' de '+files.length+'...';
+try{
+let img=await loadImg(files[i]);
+let scale=Math.min(1,1600/img.width);
+let cv=document.createElement('canvas');
+cv.width=img.width*scale;cv.height=img.height*scale;
+cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+let r=await Tesseract.recognize(cv,'eng');
+let parsed=parseWords(r.data.words||[]);
+total+=parsed.found;
+let chips=findChips(cv);chipsFound+=chips.length;
+chips.forEach(chip=>{
+let c=chipColor(cv,chip);
+let code=colorToStatus(c[0],c[1],c[2]);
+if(!code)return;
+chipsRead++;
+let best=null,bd=1e9;
+parsed.seatRows.forEach(sr=>{
+let dd=Math.abs(sr.cy-chip.cy);if(dd<bd){bd=dd;best=sr}});
+if(best&&bd<cv.height*0.05){
+setStatus(state[best.seat],code);total++}})}
+catch(e){msg.textContent='Error leyendo una foto.'}}
+msg.textContent='Listo: '+total+' datos. Status: '+chipsRead+' de '+chipsFound+'.';
+render()}
+function drinkHTML(seat,round){let h='';
+groups.forEach(g=>{let key=seat+round+g[0];
+h+='<details '+(openSet.has(key)?'open':'')+' ontoggle="toggleOpen(\''+key+'\',this.open)"><summary>'+g[0]+'</summary>';
+g[1].forEach(name=>{let v=state[seat][round][name];
+h+='<button class="'+(v?(v.ice?'ice':'sel'):'')+'" onclick="tapDrink(\''+seat+'\',\''+round+'\',\''+name+'\')">'+name+'</button>';
+if((name=='Café'||name.startsWith('Té '))&&v)
+['A','C','S'].forEach(m=>{let on=v.mods&&v.mods.includes(m);
+h+='<button class="'+(on?'sel':'')+'" onclick="tapMod(\''+seat+'\',\''+round+'\',\''+name+'\',\''+m+'\')">'+m+'</button>'})});
+h+='</details>'});return h}
+function toggleOpen(k,o){o?openSet.add(k):openSet.delete(k)}
+function colHTML(seat){let x=state[seat];
+let f1=document.getElementById('food1').value||'Opción 1';
+let f2=document.getElementById('food2').value||'Opción 2';
+let k1=seat+'m1',k2=seat+'m2',extra='';
+let ssr=x.tags.filter(t=>!STATUS.includes(t));
+if(ssr.length||x.meal)extra='<p><b>SSR / Comida especial</b><br>'+
+ssr.map(t=>'<span class="chip SSR">'+t+'</span>').join(' ')+
+(x.meal?' <span class="chip MEAL">'+x.meal+'</span>':'')+'</p>';
+return '<div class="col"><div class="colhead">'+tagsHTML(x)+'<h2>'+seat+'</h2>'+
+'<span class="wake"><button class="si '+(x.wake=='si'?'on':'')+'" onclick="setWake(\''+seat+'\',\'si\')">✓</button>'+
+'<button class="no '+(x.wake=='no'?'on':'')+'" onclick="setWake(\''+seat+'\',\'no\')">✕</button></span></div>'+
+'<input placeholder="Apellido" value="'+x.name+'" oninput="state[\''+seat+'\'].name=this.value;save()">'+extra+
+'<details '+(openSet.has(k1)?'open':'')+' ontoggle="toggleOpen(\''+k1+'\',this.open)"><summary>Primera Bebida</summary>'+drinkHTML(seat,'d1')+'</details>'+
+'<p><b>Comida</b><br><small>Quedan Op1: '+(8-used('1'))+' | Op2: '+(8-used('2'))+'</small></p>'+
+'<button class="'+(x.food=='1'?'sel':'')+'" '+(used('1')>=8&&x.food!='1'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'1\')">Opción 1: '+f1+'</button>'+
+'<button class="'+(x.food=='2'?'sel':'')+'" '+(used('2')>=8&&x.food!='2'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'2\')">Opción 2: '+f2+'</button>'+
+'<p><b>Aderezo</b></p>'+
+'<button class="'+(x.dress=='It'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'It\')">It</button>'+
+'<button class="'+(x.dress=='Cs'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'Cs\')">Cs</button>'+
+'<details '+(openSet.has(k2)?'open':'')+' ontoggle="toggleOpen(\''+k2+'\',this.open)"><summary>Segunda Bebida</summary>'+drinkHTML(seat,'d2')+'</details></div>'}
+function openPair(a,b){current=[a,b];openSet.add(a+'m1');openSet.add(b+'m1');
+document.getElementById('cols').innerHTML=colHTML(a)+colHTML(b);
+document.getElementById('modal').style.display='block'}
+function refresh(){let m=document.getElementById('modal'),y=m.scrollTop;
+document.getElementById('cols').innerHTML=colHTML(current[0])+colHTML(current[1]);
+m.scrollTop=y;render()}
 function closePair(){document.getElementById('modal').style.display='none';render()}
+function setWake(s,w){state[s].wake=state[s].wake==w?'':w;refresh()}
 function setFood(s,f){state[s].food=state[s].food==f?'':f;refresh()}
 function setDress(s,d){state[s].dress=state[s].dress==d?'':d;refresh()}
 function tapDrink(s,r,name){
- if(name=='+ Especial'&&!state[s][r][name]){
-   let n=prompt('Nombre del cóctel o licor'); if(!n)return; name=n;
- }
- let v=state[s][r][name];
- if(!v)state[s][r][name]={ice:false,mods:[]};
- else if(!v.ice)v.ice=true;
- else delete state[s][r][name];
- refresh();
-}
-function tapMod(s,r,name,m){
- let v=state[s][r][name];if(!v)return;v.mods=v.mods||[];
- v.mods=v.mods.includes(m)?v.mods.filter(x=>x!=m):[...v.mods,m];refresh();
-}
-function parsearTexto(texto){
- let t=texto.replace(/\r/g,'')
-   .replace(/\b[Oo]([1-4][ABEF])\b/g,'0$1')
-   .replace(/\b([1-4])\s([ABEF])\b/g,'$1$2');
- let re=/\b0?([1-4])([ABEF])\b/g,marcas=[],m;
- while((m=re.exec(t))!==null)marcas.push({seat:m[1]+m[2],ini:m.index,fin:re.lastIndex});
- let salida={};
- marcas.forEach((mk,i)=>{
-  let bloque=t.slice(mk.fin,i+1<marcas.length?marcas[i+1].ini:undefined);
-  let lineas=bloque.split('\n').map(l=>l.trim()).filter(l=>l.length>2);
-  if(!lineas.length)return;
-  let nombre=lineas[0]
-    .replace(/^[-–—:|.]+/,'')
-    .replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ /-]/g,' ')
-    .replace(/\s+/g,' ').trim();
-  nombre=nombre.split(' ').filter(w=>w.length>1).slice(0,4).join(' ');
-  if(nombre.length>=3)salida[mk.seat]=nombre;
- });
- return salida;
-}
-async function importar(){
- let files=document.getElementById('fotos').files;
- let estado=document.getElementById('estadoOCR');
- if(!files.length){alert('Elige primero el screenshot');return;}
- if(typeof Tesseract==='undefined'){alert('Sin internet para cargar el lector');return;}
- let btn=document.getElementById('btnImportar');btn.disabled=true;
- let todos={};
- try{
-  for(let i=0;i<files.length;i++){
-   estado.innerHTML='<small>Leyendo imagen '+(i+1)+' de '+files.length+'...</small>';
-   let r=await Tesseract.recognize(files[i],'spa+eng');
-   Object.assign(todos,parsearTexto(r.data.text));
-  }
- }catch(e){
-  estado.innerHTML='<small>Error leyendo. Revisa tu conexión.</small>';
-  btn.disabled=false;return;
- }
- btn.disabled=false;
- let asientos=Object.keys(todos);
- if(!asientos.length){
-  estado.innerHTML='<small>No se detectaron asientos. Prueba una captura más acercada.</small>';
-  return;
- }
- let resumen=asientos.sort().map(s=>s+' '+todos[s]).join('\n');
- if(!confirm('Se detectaron:\n\n'+resumen+'\n\n¿Ponerlos en sus asientos?')){
-  estado.innerHTML='';return;
- }
- asientos.forEach(s=>{if(state[s])state[s].name=todos[s]});
- save();render();
- estado.innerHTML='<small>✅ Listo, '+asientos.length+' pasajeros. Toca cada asiento para corregir el nombre si salió mal leído.</small>';
-}
+if(name=='+ Especial'&&!state[s][r][name]){
+let n=prompt('Nombre del cóctel o licor');if(!n)return;name=n}
+let v=state[s][r][name];
+if(!v)state[s][r][name]={ice:false,mods:[]};
+else if(!v.ice)v.ice=true;else delete state[s][r][name];
+refresh()}
+function tapMod(s,r,name,m){let v=state[s][r][name];if(!v)return;v.mods=v.mods||[];
+v.mods=v.mods.includes(m)?v.mods.filter(x=>x!=m):[...v.mods,m];refresh()}
 cfg.forEach(id=>document.getElementById(id).addEventListener('input',render));
 document.getElementById('tiempo').addEventListener('input',function(){
- let n=this.value.replace(/\D/g,'').slice(0,4);
- if(n.length>2)n=n.slice(0,n.length-2)+':'+n.slice(-2);
- this.value=n;save();
-});
+let n=this.value.replace(/\D/g,'').slice(0,4);
+if(n.length>2)n=n.slice(0,n.length-2)+':'+n.slice(-2);
+this.value=n;save()});
 load();render();
 </script></body></html>
