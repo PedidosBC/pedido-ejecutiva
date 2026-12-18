@@ -1,190 +1,358 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b2a5b">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ejecutiva">
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1A Ejecutiva</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Pedido Clase Ejecutiva</title>
+<meta name="theme-color" content="#0b2a5b">
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#eef2f7;color:#123}
-header{background:#0b2a5b;color:#fff;padding:14px;text-align:center}
-section{padding:12px}
-.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px #0002}
-input,select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;border:1px solid #bbb;border-radius:9px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#dbe6f5;padding:6px;border-radius:14px}
-.seat{background:#fff;border-radius:10px;padding:10px;min-height:92px;text-align:center;cursor:pointer}
-.seat b{font-size:28px}
-.pname{font-size:15px;font-weight:bold;line-height:1.2;margin-top:2px}
-.mini{font-size:13px;line-height:1.35;margin-top:5px;white-space:pre-line}
-.modal{display:none;position:fixed;inset:0;background:#0009;overflow:auto;z-index:9}
-.box{background:#fff;margin:10px;border-radius:16px;padding:12px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.col{border:1px solid #ccd;border-radius:12px;padding:9px}.col h2{text-align:center;margin:4px}
-button{padding:9px 11px;margin:3px;border:1px solid #99a;border-radius:999px;background:#fff}
-button.sel{background:#0b2a5b;color:#fff}button.ice{background:#9fdcff;color:#003}
-button:disabled{opacity:.35}
-details{border:1px solid #ccd;border-radius:10px;padding:8px;margin:8px 0}
-summary{font-weight:bold;cursor:pointer}
-.close{width:100%;background:#0b2a5b;color:#fff;font-size:17px}
-.reset{width:100%;background:#b00020;color:#fff}
-small{color:#456}
-</style></head><body>
-<header><h2>Pedido Clase Ejecutiva</h2></header>
-<section>
-<div class="card"><h3>Vuelo</h3>
-<label>Número de vuelo</label><input id="vuelo" placeholder="Ej: 818">
-<label>Duración del vuelo</label><input id="tiempo" inputmode="numeric" placeholder="00:00" maxlength="5">
-<label>Destino</label><input id="destino" placeholder="Ej: SJO">
-<label>Tipo de vuelo</label>
-<select id="tipo">
-<option>E · &lt; 1:00 hr</option>
-<option>B · 1:00 - 2:00 hrs</option>
-<option>B+ · 2:00 hrs Caribe</option>
-<option>BB corto · &lt; 3:00 hrs</option>
-<option>BB largo · &gt; 3:00 hrs</option>
-<option>A corto · &lt; 6:00 hrs</option>
-<option>A largo · &gt; 6:00 hrs</option>
-<option>A+ · &gt; 6:00 hrs</option>
-</select>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#eef2f7;color:#14213d}
+header{background:#0b2a5b;color:#fff;padding:18px 16px;text-align:center}
+header h1{margin:0;font-size:30px;letter-spacing:1px}
+header p{margin:4px 0 0;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h2{margin:0 0 12px;font-size:19px;color:#0b2a5b}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 4px;color:#445}
+input,textarea{width:100%;padding:11px;border:1px solid #c6d0de;border-radius:9px;font-size:16px;background:#fff}
+textarea{min-height:58px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1}
+button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#0b2a5b;color:#fff;width:100%;margin-top:14px}
+.secondary{background:#dbe7f5;color:#0b2a5b}
+.danger{background:#fde3e3;color:#a00}
+.small{padding:8px 10px;font-size:13px}
+.stats{display:flex;gap:10px;text-align:center}
+.stats div{flex:1;background:#eef4fc;border-radius:10px;padding:10px}
+.stats b{display:block;font-size:24px;color:#0b2a5b}
+.pass{border:1px solid #d7e1ee;border-radius:12px;padding:13px;margin-bottom:11px}
+.passTop{display:flex;align-items:center;gap:12px}
+.seat{background:#0b2a5b;color:#fff;font-size:22px;font-weight:bold;border-radius:10px;padding:9px 12px;min-width:64px;text-align:center}
+.name{font-size:18px;font-weight:bold}
+.desc{color:#b26a00;font-weight:bold;font-size:14px}
+.notes{color:#555;font-size:14px;margin-top:3px;white-space:pre-wrap}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f6f8fb;border-radius:9px;padding:9px 11px;margin-top:8px}
+.item.served{opacity:.55}.item.served span{text-decoration:line-through}
+.toggle{background:#f2b705;color:#222;white-space:nowrap}
+.item.served .toggle{background:#1d9d55;color:#fff}
+.actions{display:flex;gap:8px;margin-top:11px}
+.actions button{flex:1}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14213d;color:#fff;padding:11px 18px;border-radius:99px;display:none;z-index:9;max-width:90%;text-align:center}
+.empty{text-align:center;color:#778;padding:18px}
+small.hint{color:#778}
+</style>
+</head>
+<body>
+<header>
+<h1>✈️ 1A EJECUTIVA</h1>
+<p>Pedidos de cabina ejecutiva</p>
+</header>
+<main>
+
+<section class="card">
+<h2>Datos del vuelo</h2>
+<div class="row">
+<div><label>Fecha</label><input type="date" id="fecha"></div>
+<div><label>Duración</label><input id="duracion" placeholder="Ej. 2:35"></div>
 </div>
-<div class="card"><h3>Inicio: personalizar</h3>
-<label>Opción 1, máximo 8</label><input id="food1" placeholder="Descripción del platillo 1">
-<label>Opción 2, máximo 8</label><input id="food2" placeholder="Descripción del platillo 2">
-<label>VtC, cepa y casa</label><input id="VtC">
-<label>VtM, cepa y casa</label><input id="VtM">
-<label>VbC, cepa y casa</label><input id="VbC">
-<label>VbM, cepa y casa</label><input id="VbM">
-<p id="stock"></p>
-<button class="reset" onclick="resetAll()">Nuevo vuelo, borrar todo</button>
-</div>
-<div class="grid" id="seats"></div>
+<label>Destino</label>
+<input id="destino" placeholder="Ej. Miami">
 </section>
-<div class="modal" id="modal"><div class="box">
-<div class="cols" id="cols"></div>
-<button class="close" onclick="closePair()">Cerrar pedido</button>
-</div></div>
+
+<section class="card">
+<h2>Resumen</h2>
+<div class="stats">
+<div><b id="stPax">0</b>Pasajeros</div>
+<div><b id="stPend">0</b>Platos pend.</div>
+<div><b id="stServ">0</b>Servidos</div>
+</div>
+<div class="actions">
+<button class="secondary" onclick="compartir()">📤 Compartir resumen</button>
+<button class="danger" onclick="limpiarVuelo()">🧹 Nuevo vuelo</button>
+</div>
+</section>
+
+<section class="card">
+<h2>📷 Importar desde screenshot</h2>
+<p><small class="hint">Sube una o varias capturas del manifiesto. Se leen los asientos y nombres automáticamente. La primera vez necesita internet.</small></p>
+<input type="file" id="fotos" accept="image/*" multiple>
+<button class="primary" id="btnImportar" onclick="importar()">Leer screenshots</button>
+<p id="estadoOCR"><small class="hint"></small></p>
+</section>
+
+<section class="card">
+<h2 id="formTitulo">Agregar pasajero</h2>
+<div class="row">
+<div><label>Asiento</label><input id="asiento" placeholder="1A" style="text-transform:uppercase"></div>
+<div style="flex:2"><label>Nombre</label><input id="nombre" placeholder="Nombre del pasajero"></div>
+</div>
+<label>Notas / observaciones</label>
+<textarea id="notas" placeholder="Ej. Sin gluten, alergia al maní, viaja con bebé..."></textarea>
+<label>Descripción</label>
+<input id="descripcion" placeholder="Se completa sola desde las notas">
+<label>Plato 1</label>
+<input id="plato1" placeholder="Ej. Pollo a la plancha">
+<label>Plato 2 (opcional)</label>
+<input id="plato2" placeholder="Ej. Pasta">
+<label>Postre</label>
+<input id="postre" placeholder="Ej. Cheesecake">
+<button class="primary" id="btnGuardar" onclick="guardar()">➕ Agregar pasajero</button>
+<button class="secondary" id="btnCancelar" onclick="cancelarEdicion()" style="display:none;width:100%;margin-top:8px">Cancelar edición</button>
+</section>
+
+<section class="card">
+<h2>Pasajeros</h2>
+<div id="lista"></div>
+</section>
+
+</main>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-const pairs=[];[1,2,3,4].forEach(r=>{pairs.push([r+'A',r+'B']);pairs.push([r+'E',r+'F'])});
-let state={},current=[],openSet=new Set();
-pairs.flat().forEach(s=>state[s]={name:'',food:'',dress:'',d1:{},d2:{}});
-const cfg=['vuelo','tiempo','destino','tipo','food1','food2','VtC','VtM','VbC','VbM'];
-const drinkGroups=[
- ['Agua',['Agua','Agua gas']],['Jugo',['Jugo Nar','Jugo Guay']],
- ['Café',['Café']],['Té',['Té Ngr','Té Vrd','Té Mnz','Té Cnl','Té Lmn']],
- ['Coca-Cola',['Coke','Co0']],['Sprite',['Sprite']],['Ginger Ale',['Ginger']],
- ['Vino Tinto',['VtC','VtM']],['Vino Blanco',['VbC','VbM']],
- ['Cava',['Cv','Mms']],['+ Especial',['+ Especial']]
-];
-function save(){
- let data={state};cfg.forEach(id=>data[id]=document.getElementById(id).value);
- localStorage.setItem('pedidoEjecutiva',JSON.stringify(data));
-}
-function load(){
- try{
-  let d=JSON.parse(localStorage.getItem('pedidoEjecutiva'));
-  if(!d)return; state=d.state||state;
-  cfg.forEach(id=>{if(d[id])document.getElementById(id).value=d[id]});
- }catch(e){}
-}
-function resetAll(){
- if(!confirm('¿Borrar todos los pedidos de este vuelo?'))return;
- pairs.flat().forEach(s=>state[s]={name:'',food:'',dress:'',d1:{},d2:{}});
- save();render();
-}
-function used(f){return Object.values(state).filter(x=>x.food==f).length}
-function drinkText(d){return Object.entries(d).map(([k,v])=>{
- let t=k+(v.mods&&v.mods.length?' '+v.mods.join(''):'');
- return v.ice?t+' 🧊':t}).join(', ')}
-function render(){
- document.getElementById('stock').innerHTML='<b>Disponible Opción 1: '+(8-used('1'))+
- '</b> &nbsp; <b>Opción 2: '+(8-used('2'))+'</b>';
- let h='';
- pairs.forEach(p=>{
-  h+='<div class="pair" onclick="openPair(\''+p[0]+'\',\''+p[1]+'\')">';
-  p.forEach(s=>{let x=state[s],lines=[];
-   if(drinkText(x.d1))lines.push(drinkText(x.d1));
-   if(x.food)lines.push('Op'+x.food+(x.dress?' '+x.dress:''));
-   if(drinkText(x.d2))lines.push(drinkText(x.d2));
-   h+='<div class="seat"><b>'+s+'</b>'+
-   (x.name?'<div class="pname">'+x.name+'</div>':'')+
-   '<div class="mini">'+(lines.join('\n')||'Sin pedido')+'</div></div>'});
-  h+='</div>'});
- document.getElementById('seats').innerHTML=h;save();
-}
-function drinkHTML(seat,round){
- let h='';
- drinkGroups.forEach(g=>{
-  let key=seat+round+g[0];
-  h+='<details '+(openSet.has(key)?'open':'')+' ontoggle="toggleOpen(\''+key+'\',this.open)"><summary>'+g[0]+'</summary>';
-  g[1].forEach(name=>{
-   let v=state[seat][round][name],cls=v?(v.ice?'ice':'sel'):'',label=name;
-   if(['VtC','VtM','VbC','VbM'].includes(name)){
-     let val=document.getElementById(name).value; if(val)label=name+': '+val;
-   }
-   h+='<button class="'+cls+'" onclick="tapDrink(\''+seat+'\',\''+round+'\',\''+name+'\')">'+label+'</button>';
-   if((name=='Café'||name.startsWith('Té '))&&v){
-     ['A','C','S'].forEach(m=>{
-       let on=v.mods&&v.mods.includes(m);
-       h+='<button class="'+(on?'sel':'')+'" onclick="tapMod(\''+seat+'\',\''+round+'\',\''+name+'\',\''+m+'\')">'+
-       ({A:'Azúcar',C:'Crema',S:'Splenda'}[m])+'</button>'})}
-  });h+='</details>'});
- return h;
-}
-function toggleOpen(k,open){open?openSet.add(k):openSet.delete(k)}
-function colHTML(seat){
- let x=state[seat];
- let f1=document.getElementById('food1').value||'Opción 1';
- let f2=document.getElementById('food2').value||'Opción 2';
- let k1=seat+'main1',k2=seat+'main2';
- return '<div class="col"><h2>'+seat+'</h2>'+
- '<input placeholder="Nombre del pasajero" value="'+x.name+'" oninput="state[\''+seat+'\'].name=this.value;save()">'+
- '<details '+(openSet.has(k1)?'open':'')+' ontoggle="toggleOpen(\''+k1+'\',this.open)"><summary>Primera Bebida</summary>'+drinkHTML(seat,'d1')+'</details>'+
- '<p><b>Comida</b><br><small>Quedan Op1: '+(8-used('1'))+' | Op2: '+(8-used('2'))+'</small></p>'+
- '<button class="'+(x.food=='1'?'sel':'')+'" '+(used('1')>=8&&x.food!='1'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'1\')">Opción 1: '+f1+'</button>'+
- '<button class="'+(x.food=='2'?'sel':'')+'" '+(used('2')>=8&&x.food!='2'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'2\')">Opción 2: '+f2+'</button>'+
- '<p><b>Aderezo</b></p>'+
- '<button class="'+(x.dress=='It'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'It\')">It Italiano</button>'+
- '<button class="'+(x.dress=='Cs'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'Cs\')">Cs César</button>'+
- '<details '+(openSet.has(k2)?'open':'')+' ontoggle="toggleOpen(\''+k2+'\',this.open)"><summary>Segunda Bebida</summary>'+drinkHTML(seat,'d2')+'</details></div>';
-}
-function openPair(a,b){
- current=[b,a];openSet.add(b+'main1');openSet.add(a+'main1');
- document.getElementById('cols').innerHTML=colHTML(b)+colHTML(a);
- document.getElementById('modal').style.display='block';
-}
-function refresh(){
- let m=document.getElementById('modal'),y=m.scrollTop;
- document.getElementById('cols').innerHTML=colHTML(current[0])+colHTML(current[1]);
- m.scrollTop=y;render();
-}
-function closePair(){document.getElementById('modal').style.display='none';render()}
-function setFood(s,f){state[s].food=state[s].food==f?'':f;refresh()}
-function setDress(s,d){state[s].dress=state[s].dress==d?'':d;refresh()}
-function tapDrink(s,r,name){
- if(name=='+ Especial'&&!state[s][r][name]){
-   let n=prompt('Nombre del cóctel o licor'); if(!n)return; name=n;
- }
- let v=state[s][r][name];
- if(!v)state[s][r][name]={ice:false,mods:[]};
- else if(!v.ice)v.ice=true;
- else delete state[s][r][name];
- refresh();
-}
-function tapMod(s,r,name,m){
- let v=state[s][r][name];if(!v)return;v.mods=v.mods||[];
- v.mods=v.mods.includes(m)?v.mods.filter(x=>x!=m):[...v.mods,m];refresh();
-}
-cfg.forEach(id=>document.getElementById(id).addEventListener('input',render));
-document.getElementById('tiempo').addEventListener('input',function(){
- let n=this.value.replace(/\D/g,'').slice(0,4);
- if(n.length>2)n=n.slice(0,n.length-2)+':'+n.slice(-2);
- this.value=n;save();
+const $=id=>document.getElementById(id);
+let datos=JSON.parse(localStorage.getItem('ejecutivaData')||'{"fecha":"","duracion":"","destino":"","pax":[]}');
+let editando=null, descManual=false;
+
+function guardarDatos(){localStorage.setItem('ejecutivaData',JSON.stringify(datos));}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600);}
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+['fecha','duracion','destino'].forEach(id=>{
+  $(id).value=datos[id]||'';
+  $(id).addEventListener('input',e=>{datos[id]=e.target.value;guardarDatos();});
 });
-load();render();
-</script></body></html>
+if(!datos.fecha){datos.fecha=new Date().toISOString().slice(0,10);$('fecha').value=datos.fecha;guardarDatos();}
+
+const REGLAS=[
+[/sin gluten|cel[ií]ac/i,'Sin gluten'],
+[/sin lactosa/i,'Sin lactosa'],
+[/vegetarian/i,'Vegetariano'],
+[/vegan/i,'Vegano'],
+[/diab[eé]tic/i,'Diabético'],
+[/kosher/i,'Kosher'],
+[/halal/i,'Halal'],
+[/alerg/i,'⚠️ Alergia'],
+[/beb[eé]|infante/i,'Con bebé'],
+[/niñ[oa]/i,'Niño'],
+[/silla de ruedas|movilidad/i,'Asistencia'],
+[/sin sal|hipertens/i,'Sin sal'],
+[/sin az[uú]car/i,'Sin azúcar'],
+[/embarazad/i,'Embarazada'],
+[/vip/i,'VIP']
+];
+function autoDesc(texto){
+  const found=[];
+  REGLAS.forEach(([re,et])=>{if(re.test(texto||'')&&!found.includes(et))found.push(et);});
+  return found.join(' · ');
+}
+$('notas').addEventListener('input',e=>{
+  if(!descManual)$('descripcion').value=autoDesc(e.target.value);
+});
+$('descripcion').addEventListener('input',()=>{descManual=true;});
+
+function ordenAsiento(a,b){
+  const pa=/(\d+)\s*([A-Z]?)/i.exec(a.asiento||''),pb=/(\d+)\s*([A-Z]?)/i.exec(b.asiento||'');
+  if(!pa||!pb)return (a.asiento||'').localeCompare(b.asiento||'');
+  return (+pa[1]-+pb[1])||pa[2].localeCompare(pb[2]);
+}
+
+function guardar(){
+  const asiento=$('asiento').value.trim().toUpperCase();
+  const nombre=$('nombre').value.trim();
+  if(!asiento||!nombre){toast('Falta asiento o nombre');return;}
+  const nuevo={
+    id:editando||Date.now(),
+    asiento,nombre,
+    notas:$('notas').value.trim(),
+    descripcion:$('descripcion').value.trim(),
+    items:[
+      {tipo:'🍽️ Plato 1',texto:$('plato1').value.trim(),servido:false},
+      {tipo:'🍽️ Plato 2',texto:$('plato2').value.trim(),servido:false},
+      {tipo:'🍰 Postre',texto:$('postre').value.trim(),servido:false}
+    ]
+  };
+  if(editando){
+    const viejo=datos.pax.find(p=>p.id===editando);
+    nuevo.items.forEach((it,i)=>{if(viejo&&viejo.items[i]&&viejo.items[i].texto===it.texto)it.servido=viejo.items[i].servido;});
+    datos.pax=datos.pax.map(p=>p.id===editando?nuevo:p);
+    toast('Pasajero actualizado');
+  }else{
+    if(datos.pax.some(p=>p.asiento===asiento)){toast('Ya hay un pasajero en '+asiento);return;}
+    datos.pax.push(nuevo);
+    toast('Agregado '+asiento);
+  }
+  guardarDatos();cancelarEdicion();render();
+}
+
+function cancelarEdicion(){
+  editando=null;descManual=false;
+  ['asiento','nombre','notas','descripcion','plato1','plato2','postre'].forEach(id=>$(id).value='');
+  $('formTitulo').textContent='Agregar pasajero';
+  $('btnGuardar').textContent='➕ Agregar pasajero';
+  $('btnCancelar').style.display='none';
+}
+
+function editar(id){
+  const p=datos.pax.find(x=>x.id===id);if(!p)return;
+  editando=id;descManual=true;
+  $('asiento').value=p.asiento;$('nombre').value=p.nombre;
+  $('notas').value=p.notas||'';$('descripcion').value=p.descripcion||'';
+  $('plato1').value=p.items[0]?.texto||'';
+  $('plato2').value=p.items[1]?.texto||'';
+  $('postre').value=p.items[2]?.texto||'';
+  $('formTitulo').textContent='Editar '+p.asiento;
+  $('btnGuardar').textContent='💾 Guardar cambios';
+  $('btnCancelar').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function borrar(id){
+  const p=datos.pax.find(x=>x.id===id);
+  if(confirm('¿Borrar a '+(p?p.asiento+' '+p.nombre:'')+'?')){
+    datos.pax=datos.pax.filter(x=>x.id!==id);guardarDatos();render();
+  }
+}
+
+function toggleItem(id,i){
+  const p=datos.pax.find(x=>x.id===id);if(!p)return;
+  p.items[i].servido=!p.items[i].servido;guardarDatos();render();
+}
+
+function render(){
+  const lista=$('lista');
+  const pax=[...datos.pax].sort(ordenAsiento);
+  let pend=0,serv=0;
+  pax.forEach(p=>p.items.forEach(it=>{if(it.texto){it.servido?serv++:pend++;}}));
+  $('stPax').textContent=pax.length;$('stPend').textContent=pend;$('stServ').textContent=serv;
+  if(!pax.length){lista.innerHTML='<div class="empty">Todavía no hay pasajeros.<br>Agrega uno o importa un screenshot.</div>';return;}
+  lista.innerHTML=pax.map(p=>`
+    <div class="pass">
+      <div class="passTop">
+        <div class="seat">${esc(p.asiento)}</div>
+        <div>
+          <div class="name">${esc(p.nombre)}</div>
+          ${p.descripcion?`<div class="desc">${esc(p.descripcion)}</div>`:''}
+          ${p.notas?`<div class="notes">${esc(p.notas)}</div>`:''}
+        </div>
+      </div>
+      ${p.items.map((it,i)=>it.texto?`
+        <div class="item ${it.servido?'served':''}">
+          <span>${it.tipo}: <b>${esc(it.texto)}</b></span>
+          <button class="toggle small" onclick="toggleItem(${p.id},${i})">${it.servido?'✓ Servido':'Servir'}</button>
+        </div>`:'').join('')}
+      <div class="actions">
+        <button class="secondary small" onclick="editar(${p.id})">✏️ Editar</button>
+        <button class="danger small" onclick="borrar(${p.id})">🗑️ Borrar</button>
+      </div>
+    </div>`).join('');
+}
+
+function limpiarVuelo(){
+  if(!confirm('¿Borrar todos los pasajeros para un vuelo nuevo?'))return;
+  datos.pax=[];datos.duracion='';datos.destino='';
+  $('duracion').value='';$('destino').value='';
+  guardarDatos();render();toast('Listo para vuelo nuevo');
+}
+
+async function compartir(){
+  const pax=[...datos.pax].sort(ordenAsiento);
+  let txt=`✈️ 1A EJECUTIVA\n📅 ${datos.fecha||''}  ⏱️ ${datos.duracion||'-'}  📍 ${datos.destino||'-'}\n`;
+  pax.forEach(p=>{
+    txt+=`\n${p.asiento} ${p.nombre}${p.descripcion?' ('+p.descripcion+')':''}`;
+    p.items.forEach(it=>{if(it.texto)txt+=`\n  ${it.servido?'✓':'○'} ${it.texto}`;});
+    if(p.notas)txt+=`\n  📝 ${p.notas}`;
+  });
+  if(navigator.share){try{await navigator.share({text:txt});}catch(e){}}
+  else{await navigator.clipboard.writeText(txt);toast('Resumen copiado');}
+}
+
+/* ---------- Importar screenshots (OCR) ---------- */
+const COMIDA=/pollo|carne|res|pescado|salm[oó]n|pasta|ensalada|sopa|arroz|camar|cerdo|pavo|omelette|huevos|fruta|yogur|s[aá]ndwich|wrap|quinoa|vegetales/i;
+const POSTRE=/postre|cheesecake|flan|helado|brownie|torta|pastel|dulce|mousse|tiramis/i;
+
+function parsearTexto(texto){
+  const limpio=texto.replace(/\r/g,'');
+  const re=/\b(\d{1,2})\s?([A-K])\b/g;
+  const marcas=[];let m;
+  while((m=re.exec(limpio))!==null){
+    marcas.push({asiento:m[1]+m[2].toUpperCase(),ini:m.index,fin:re.lastIndex});
+  }
+  const salida=[];
+  marcas.forEach((mk,i)=>{
+    const bloque=limpio.slice(mk.fin,i+1<marcas.length?marcas[i+1].ini:undefined);
+    const lineas=bloque.split('\n').map(l=>l.trim()).filter(l=>l.length>1);
+    if(!lineas.length)return;
+    let nombre=lineas[0].replace(/^[-–—:|.]+/,'').trim();
+    nombre=nombre.replace(/\b\d{1,2}[A-K]\b/g,'').trim();
+    if(nombre.length<3)return;
+    const resto=lineas.slice(1);
+    const platos=[],notas=[];let postre='';
+    resto.forEach(l=>{
+      if(POSTRE.test(l)&&!postre)postre=l;
+      else if(COMIDA.test(l)&&platos.length<2)platos.push(l);
+      else notas.push(l);
+    });
+    const notasTxt=notas.join(' · ');
+    salida.push({
+      id:Date.now()+Math.random(),
+      asiento:mk.asiento,
+      nombre:nombre.slice(0,60),
+      notas:notasTxt,
+      descripcion:autoDesc(notasTxt+' '+nombre),
+      items:[
+        {tipo:'🍽️ Plato 1',texto:platos[0]||'',servido:false},
+        {tipo:'🍽️ Plato 2',texto:platos[1]||'',servido:false},
+        {tipo:'🍰 Postre',texto:postre,servido:false}
+      ]
+    });
+  });
+  return salida;
+}
+
+async function importar(){
+  const files=$('fotos').files;
+  if(!files.length){toast('Elige al menos un screenshot');return;}
+  if(typeof Tesseract==='undefined'){toast('Sin internet para cargar el lector');return;}
+  $('btnImportar').disabled=true;
+  let todos=[];
+  try{
+    for(let i=0;i<files.length;i++){
+      $('estadoOCR').innerHTML='<small class="hint">Leyendo imagen '+(i+1)+' de '+files.length+'...</small>';
+      const {data}=await Tesseract.recognize(files[i],'spa+eng');
+      todos=todos.concat(parsearTexto(data.text));
+    }
+  }catch(e){
+    $('estadoOCR').innerHTML='<small class="hint">Error leyendo. Revisa tu conexión e intenta de nuevo.</small>';
+    $('btnImportar').disabled=false;return;
+  }
+  $('btnImportar').disabled=false;
+  if(!todos.length){
+    $('estadoOCR').innerHTML='<small class="hint">No se detectaron asientos. Prueba con una captura más nítida y acercada.</small>';
+    return;
+  }
+  const resumen=todos.map(p=>p.asiento+' '+p.nombre).join('\n');
+  if(!confirm('Se detectaron '+todos.length+' pasajeros:\n\n'+resumen+'\n\n¿Agregarlos? Los asientos repetidos se reemplazan.')){
+    $('estadoOCR').innerHTML='';return;
+  }
+  todos.forEach(nuevo=>{
+    datos.pax=datos.pax.filter(p=>p.asiento!==nuevo.asiento);
+    datos.pax.push(nuevo);
+  });
+  guardarDatos();render();
+  $('estadoOCR').innerHTML='<small class="hint">✅ Importados '+todos.length+'. Revisa y corrige con ✏️ si algo salió mal leído.</small>';
+  toast('Importados '+todos.length+' pasajeros');
+}
+
+render();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
