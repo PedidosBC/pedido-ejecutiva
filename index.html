@@ -21,7 +21,7 @@ input,select{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #bbb;bor
 .dot{width:14px;height:14px;border-radius:50%}.dot.si{background:#18a957}.dot.no{background:#d92323}
 .pname{font-weight:bold;margin-top:2px;white-space:nowrap;overflow:hidden;letter-spacing:-.5px}
 .mini{font-size:13px;margin-top:5px;white-space:pre-line}
-.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .total{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 8px #0002}
 .modal{display:none;position:fixed;inset:0;background:#0009;overflow:auto;z-index:9}
 .box{background:#fff;margin:8px;border-radius:16px;padding:10px}
@@ -34,33 +34,38 @@ input,select{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #bbb;bor
 .wake .si.on{background:#18a957;color:#fff}.wake .no.on{background:#d92323;color:#fff}
 button{padding:9px 11px;margin:3px;border:1px solid #99a;border-radius:999px;background:#fff;max-width:100%}
 button.sel{background:#0b2a5b;color:#fff}button.ice{background:#9fdcff}button:disabled{opacity:.35}
+button.icon{font-size:24px;padding:8px 12px}
 details{border:1px solid #ccd;border-radius:10px;padding:8px;margin:8px 0}summary{font-weight:bold}
 .close{width:100%;background:#0b2a5b;color:#fff;font-size:17px}
 .reset{width:100%;background:#b00020;color:#fff}
 .import{width:100%;background:#18a957;color:#fff;font-size:16px}
+.maxrow{display:flex;align-items:center;gap:8px}.maxrow input{width:90px;margin:4px 0}
 </style></head><body>
 <header><h2>Pedido Clase Ejecutiva</h2></header><section>
 <div class="card"><h3>Vuelo</h3>
-<label>Número de vuelo</label><input id="vuelo" placeholder="Ej: 818">
-<label>Duración</label><input id="tiempo" inputmode="numeric" placeholder="00:00" maxlength="5">
-<label>Destino</label><input id="destino" placeholder="Ej: SJO">
 <label>Tipo de vuelo</label><select id="tipo">
 <option>E · &lt; 1:00 hr</option><option>B · 1:00 - 2:00 hrs</option>
 <option>B+ · 2:00 hrs Caribe</option><option>BB corto · &lt; 3:00 hrs</option>
 <option>BB largo · &gt; 3:00 hrs</option><option>A corto · &lt; 6:00 hrs</option>
-<option>A largo · &gt; 6:00 hrs</option><option>A+ · &gt; 6:00 hrs</option></select></div>
-<div class="card"><h3>Inicio: personalizar</h3>
-<label>Opción 1, máximo 8</label><input id="food1">
-<label>Opción 2, máximo 8</label><input id="food2">
-<label>VtC</label><input id="VtC"><label>VtM</label><input id="VtM">
-<label>VbC</label><input id="VbC"><label>VbM</label><input id="VbM">
-<p id="stock"></p>
+<option>A largo · &gt; 6:00 hrs</option><option>A+ · &gt; 6:00 hrs</option></select>
 <button class="import" onclick="document.getElementById('imgs').click()">📷 Importar screenshots</button>
 <input type="file" id="imgs" accept="image/*" multiple style="display:none" onchange="importImgs(this.files)">
 <p id="impmsg"></p>
 <button class="reset" onclick="resetAll()">Nuevo vuelo, borrar todo</button></div>
+<div class="card"><h3>Inicio: personalizar</h3>
+<details><summary id="sum1">Opción 1</summary><div id="icons1"></div></details>
+<div class="maxrow"><span>máximo</span><input id="max1" type="number" inputmode="numeric" min="0" value="0"></div>
+<input id="food1" placeholder="Descripción del platillo 1">
+<details><summary id="sum2">Opción 2</summary><div id="icons2"></div></details>
+<div class="maxrow"><span>máximo</span><input id="max2" type="number" inputmode="numeric" min="0" value="0"></div>
+<input id="food2" placeholder="Descripción del platillo 2">
+<input type="hidden" id="icon1"><input type="hidden" id="icon2">
+<label>VtC</label><input id="VtC"><label>VtM</label><input id="VtM">
+<label>VbC</label><input id="VbC"><label>VbM</label><input id="VbM">
+<p id="stock"></p></div>
+<div class="grid" id="seats"></div>
 <div class="totals"><div class="total" id="tot1"></div><div class="total" id="tot2"></div></div>
-<div class="grid" id="seats"></div></section>
+</section>
 <div class="modal" id="modal"><div class="box"><div class="cols" id="cols"></div>
 <button class="close" onclick="closePair()">Cerrar pedido</button></div></div>
 <script>
@@ -68,16 +73,20 @@ const pairs=[];[4,3,2,1].forEach(r=>{pairs.push([r+'F',r+'E']);pairs.push([r+'B'
 const blank=()=>({name:'',food:'',dress:'',d1:{},d2:{},wake:'',tags:[],meal:''});
 let state={},current=[],openSet=new Set();
 pairs.flat().forEach(s=>state[s]=blank());
-const cfg=['vuelo','tiempo','destino','tipo','food1','food2','VtC','VtM','VbC','VbM'];
+const cfg=['tipo','food1','food2','icon1','icon2','max1','max2','VtC','VtM','VbC','VbM'];
+const foodIcons=['🥩','🍗','🐠','🍝','🥪','🥞','🧇','🍳'];
 const groups=[['Agua',['A','AG']],['Jugo',['JN','GP']],['Café',['Café']],
 ['Té',['Té Ngr','Té Vrd','Té Mnz','Té Cnl','Té Lmn']],['Coca-Cola',['Coke','Co0']],
-['Sprite',['Sprt']],['Ginger Ale',['Ginger']],['Vino Tinto',['VtC','VtM']],
+['Sprite',['Sprt']],['Ginger Ale',['Ginger']],['Cerveza',['BLB','👑']],
+['Vino Tinto',['VtC','VtM']],
 ['Vino Blanco',['VbC','VbM']],['Cava',['Cv','Mms']],['+ Especial',['+ Especial']]];
+function icon(f){return document.getElementById('icon'+f).value||('Op'+f)}
+function maximo(f){return parseInt(document.getElementById('max'+f).value)||0}
 function save(){let d={state};cfg.forEach(id=>d[id]=document.getElementById(id).value);
-localStorage.setItem('pedidoEjecutiva',JSON.stringify(d))}
+try{localStorage.setItem('pedidoEjecutiva',JSON.stringify(d))}catch(e){}}
 function load(){try{let d=JSON.parse(localStorage.getItem('pedidoEjecutiva'));if(!d)return;
 if(d.state)Object.keys(state).forEach(s=>{if(d.state[s])state[s]={...blank(),...d.state[s]}});
-cfg.forEach(id=>{if(d[id])document.getElementById(id).value=d[id]})}catch(e){}}
+cfg.forEach(id=>{if(d[id]!==undefined&&d[id]!=='')document.getElementById(id).value=d[id]})}catch(e){}}
 function resetAll(){if(!confirm('¿Borrar todo?'))return;
 pairs.flat().forEach(s=>state[s]=blank());save();render()}
 function used(f){return Object.values(state).filter(x=>x.food==f).length}
@@ -93,16 +102,23 @@ function tagsHTML(x){let a=[...x.tags];if(x.meal)a.push(x.meal);
 return '<span class="tags">'+a.map(t=>'<span class="chip '+chipClass(t)+'">'+t+'</span>').join('')+'</span>'}
 function nameSize(n){let l=n.length;
 return l<=6?16:l<=8?13:l<=10?11:l<=12?9.5:l<=14?8:7}
+function renderIcons(){[1,2].forEach(f=>{
+document.getElementById('sum'+f).textContent='Opción '+f+'  '+icon(f);
+document.getElementById('icons'+f).innerHTML=foodIcons.map(i=>
+'<button class="icon '+(document.getElementById('icon'+f).value==i?'sel':'')+
+'" onclick="setIcon('+f+',\''+i+'\')">'+i+'</button>').join('')})}
+function setIcon(f,i){document.getElementById('icon'+f).value=i;render()}
 function render(){
-document.getElementById('stock').innerHTML='<b>Disponible Op1: '+(8-used('1'))+
-'</b> <b>Op2: '+(8-used('2'))+'</b>';
+renderIcons();
+document.getElementById('stock').innerHTML='<b>Disponible '+icon('1')+': '+(maximo('1')-used('1'))+
+'</b> <b>'+icon('2')+': '+(maximo('2')-used('2'))+'</b>';
 document.getElementById('tot1').innerHTML=totals('d1','1°B');
 document.getElementById('tot2').innerHTML=totals('d2','2°B');
 let h='';pairs.forEach(p=>{
 h+='<div class="pair" onclick="openPair(\''+p[0]+'\',\''+p[1]+'\')">';
 p.forEach(s=>{let x=state[s],L=[];
 if(dText(x.d1))L.push(dText(x.d1));
-if(x.food)L.push('Op'+x.food+(x.dress?' '+x.dress:''));
+if(x.food)L.push(icon(x.food)+(x.dress?' '+x.dress:''));
 if(dText(x.d2))L.push(dText(x.d2));
 h+='<div class="seat"><div class="seathead">'+tagsHTML(x)+'<b>'+s+'</b>'+
 '<span class="dot '+(x.wake||'')+'"></span></div>'+
@@ -258,8 +274,8 @@ h+='<button class="'+(on?'sel':'')+'" onclick="tapMod(\''+seat+'\',\''+round+'\'
 h+='</details>'});return h}
 function toggleOpen(k,o){o?openSet.add(k):openSet.delete(k)}
 function colHTML(seat){let x=state[seat];
-let f1=document.getElementById('food1').value||'Opción 1';
-let f2=document.getElementById('food2').value||'Opción 2';
+let f1=document.getElementById('food1').value;
+let f2=document.getElementById('food2').value;
 let k1=seat+'m1',k2=seat+'m2',extra='';
 let ssr=x.tags.filter(t=>!STATUS.includes(t));
 if(ssr.length||x.meal)extra='<p><b>SSR / Comida especial</b><br>'+
@@ -270,12 +286,13 @@ return '<div class="col"><div class="colhead">'+tagsHTML(x)+'<h2>'+seat+'</h2>'+
 '<button class="no '+(x.wake=='no'?'on':'')+'" onclick="setWake(\''+seat+'\',\'no\')">✕</button></span></div>'+
 '<input placeholder="Apellido" value="'+x.name+'" oninput="state[\''+seat+'\'].name=this.value;save()">'+extra+
 '<details '+(openSet.has(k1)?'open':'')+' ontoggle="toggleOpen(\''+k1+'\',this.open)"><summary>Primera Bebida</summary>'+drinkHTML(seat,'d1')+'</details>'+
-'<p><b>Comida</b><br><small>Quedan Op1: '+(8-used('1'))+' | Op2: '+(8-used('2'))+'</small></p>'+
-'<button class="'+(x.food=='1'?'sel':'')+'" '+(used('1')>=8&&x.food!='1'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'1\')">Opción 1: '+f1+'</button>'+
-'<button class="'+(x.food=='2'?'sel':'')+'" '+(used('2')>=8&&x.food!='2'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'2\')">Opción 2: '+f2+'</button>'+
+'<p><b>Comida</b><br><small>Quedan '+icon('1')+': '+(maximo('1')-used('1'))+' | '+icon('2')+': '+(maximo('2')-used('2'))+'</small></p>'+
+'<button class="'+(x.food=='1'?'sel':'')+'" '+(used('1')>=maximo('1')&&x.food!='1'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'1\')">'+icon('1')+' Opción 1'+(f1?': '+f1:'')+'</button>'+
+'<button class="'+(x.food=='2'?'sel':'')+'" '+(used('2')>=maximo('2')&&x.food!='2'?'disabled':'')+' onclick="setFood(\''+seat+'\',\'2\')">'+icon('2')+' Opción 2'+(f2?': '+f2:'')+'</button>'+
 '<p><b>Aderezo</b></p>'+
 '<button class="'+(x.dress=='It'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'It\')">It</button>'+
 '<button class="'+(x.dress=='Cs'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'Cs\')">Cs</button>'+
+'<button class="'+(x.dress=='S/E'?'sel':'')+'" onclick="setDress(\''+seat+'\',\'S/E\')">S/E</button>'+
 '<details '+(openSet.has(k2)?'open':'')+' ontoggle="toggleOpen(\''+k2+'\',this.open)"><summary>Segunda Bebida</summary>'+drinkHTML(seat,'d2')+'</details></div>'}
 function openPair(a,b){current=[a,b];openSet.add(a+'m1');openSet.add(b+'m1');
 document.getElementById('cols').innerHTML=colHTML(a)+colHTML(b);
@@ -297,9 +314,5 @@ refresh()}
 function tapMod(s,r,name,m){let v=state[s][r][name];if(!v)return;v.mods=v.mods||[];
 v.mods=v.mods.includes(m)?v.mods.filter(x=>x!=m):[...v.mods,m];refresh()}
 cfg.forEach(id=>document.getElementById(id).addEventListener('input',render));
-document.getElementById('tiempo').addEventListener('input',function(){
-let n=this.value.replace(/\D/g,'').slice(0,4);
-if(n.length>2)n=n.slice(0,n.length-2)+':'+n.slice(-2);
-this.value=n;save()});
 load();render();
 </script></body></html>
