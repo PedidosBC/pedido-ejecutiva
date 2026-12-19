@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2a5b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ejecutiva">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Pedido Clase Ejecutiva</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -40,7 +47,18 @@ details{border:1px solid #ccd;border-radius:10px;padding:8px;margin:8px 0}summar
 .reset{width:100%;background:#b00020;color:#fff}
 .import{width:100%;background:#18a957;color:#fff;font-size:16px}
 .maxrow{display:flex;align-items:center;gap:8px}.maxrow input{width:90px;margin:4px 0}
+#lock{position:fixed;inset:0;background:#0b2a5b;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
+.lockbox{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;text-align:center}
+.lockbox h2{margin:0 0 6px}.lockbox p{color:#456;margin:0 0 14px}
+#lockmsg{color:#b00020;min-height:20px;margin:8px 0 0}
 </style></head><body>
+<div id="lock"><div class="lockbox">
+<h2>Pedido Clase Ejecutiva</h2>
+<p>Ingresa la clave de acceso</p>
+<input type="password" id="clave" placeholder="Clave" autocomplete="off">
+<button class="close" onclick="entrar()">Entrar</button>
+<p id="lockmsg"></p>
+</div></div>
 <header><h2>Pedido Clase Ejecutiva</h2></header><section>
 <div class="card"><h3>Vuelo</h3>
 <label>Tipo de vuelo</label><select id="tipo">
@@ -69,6 +87,21 @@ details{border:1px solid #ccd;border-radius:10px;padding:8px;margin:8px 0}summar
 <div class="modal" id="modal"><div class="box"><div class="cols" id="cols"></div>
 <button class="close" onclick="closePair()">Cerrar pedido</button></div></div>
 <script>
+const CLAVE='BC2026';
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+function entrar(){
+let v=document.getElementById('clave').value.trim();
+if(v===CLAVE){
+try{localStorage.setItem('accesoEjecutiva','ok')}catch(e){}
+document.getElementById('lock').style.display='none';
+}else{
+document.getElementById('lockmsg').textContent='Clave incorrecta';
+document.getElementById('clave').value='';
+}}
+document.getElementById('clave').addEventListener('keydown',e=>{
+if(e.key==='Enter')entrar()});
+try{if(localStorage.getItem('accesoEjecutiva')==='ok')
+document.getElementById('lock').style.display='none'}catch(e){}
 const pairs=[];[4,3,2,1].forEach(r=>{pairs.push([r+'F',r+'E']);pairs.push([r+'B',r+'A'])});
 const blank=()=>({name:'',food:'',dress:'',d1:{},d2:{},wake:'',tags:[],meal:''});
 let state={},current=[],openSet=new Set();
